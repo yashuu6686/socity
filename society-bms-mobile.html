@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SocietyBMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4fb;
+  --card-bg: #ffffff;
+  --border: #e2e8f4;
+  --text-primary: #1a1f2e;
+  --text-secondary: #6b7490;
+  --accent: #3b6ff5;
+  --accent2: #ff5c5c;
+  --accent3: #2ecb8f;
+  --accent4: #f7b731;
+  --sidebar-bg: #1a1f2e;
+  --radius: 14px;
+  --shadow: 0 4px 24px rgba(59,111,245,0.08);
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--text-primary); min-height:100vh; font-size:14px; overflow-x:hidden; }
+input, select, textarea, button { font-family:'Sora',sans-serif; }
+::-webkit-scrollbar { display:none; }
+
+/* ══ SCREENS ══ */
+.screen { display:none; min-height:100vh; flex-direction:column; }
+.screen.active { display:flex; }
+
+/* ══ LOGIN SCREEN ══ */
+#screen-login {
+  background:linear-gradient(160deg,#0f1626 0%,#1a2744 55%,#0f1626 100%);
+  align-items:center; justify-content:flex-start;
+  padding:0 20px 40px; overflow-y:auto;
+  position:relative;
+}
+#screen-login::before {
+  content:''; position:absolute; top:-80px; left:-60px;
+  width:300px; height:300px;
+  background:radial-gradient(circle,rgba(59,111,245,0.2) 0%,transparent 70%);
+  animation:blob 8s ease-in-out infinite alternate; pointer-events:none;
+}
+#screen-login::after {
+  content:''; position:absolute; bottom:-60px; right:-40px;
+  width:250px; height:250px;
+  background:radial-gradient(circle,rgba(46,203,143,0.15) 0%,transparent 70%);
+  animation:blob 10s ease-in-out infinite alternate-reverse; pointer-events:none;
+}
+@keyframes blob { from{transform:translate(0,0) scale(1)} to{transform:translate(20px,15px) scale(1.1)} }
+@keyframes fadeup { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+
+.login-brand {
+  text-align:center; padding:60px 0 28px; position:relative; z-index:2;
+  animation:fadeup .4s ease;
+}
+.login-brand .logo-icon { font-size:52px; display:block; margin-bottom:10px; }
+.login-brand h1 { font-size:26px; font-weight:800; color:#fff; letter-spacing:-.5px; }
+.login-brand p { font-size:12px; color:rgba(255,255,255,0.45); margin-top:4px; font-family:'JetBrains Mono',monospace; }
+
+.role-selector {
+  display:flex; gap:6px;
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:12px; padding:4px;
+  margin-bottom:20px; width:100%;
+  position:relative; z-index:2; animation:fadeup .5s ease;
+}
+.role-btn {
+  flex:1; padding:12px;
+  border-radius:9px; border:none;
+  font-size:14px; font-weight:600;
+  cursor:pointer; transition:all .2s;
+  color:rgba(255,255,255,0.5); background:transparent;
+}
+.role-btn.active-admin { background:linear-gradient(135deg,#3b6ff5,#5a8bff); color:#fff; box-shadow:0 4px 14px rgba(59,111,245,0.4); }
+.role-btn.active-member { background:linear-gradient(135deg,#2ecb8f,#1daa74); color:#fff; box-shadow:0 4px 14px rgba(46,203,143,0.4); }
+
+.login-card {
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:20px; padding:24px 20px;
+  width:100%; position:relative; z-index:2;
+  animation:fadeup .55s ease;
+}
+.form-title { font-size:16px; font-weight:700; color:#fff; margin-bottom:18px; }
+.form-group { margin-bottom:14px; }
+.form-group label { display:block; font-size:11px; font-weight:600; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:.6px; margin-bottom:6px; }
+.form-group input {
+  width:100%; padding:13px 14px;
+  background:rgba(255,255,255,0.07);
+  border:1.5px solid rgba(255,255,255,0.14);
+  border-radius:10px; color:#fff; font-size:15px;
+  outline:none; transition:border-color .2s;
+}
+.form-group input::placeholder { color:rgba(255,255,255,0.3); }
+.form-group input:focus { border-color:rgba(59,111,245,0.7); }
+.hint-box {
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:9px; padding:10px 14px;
+  margin-bottom:16px; font-size:11px;
+  color:rgba(255,255,255,0.4); font-family:'JetBrains Mono',monospace; line-height:1.7;
+}
+.hint-box b { color:rgba(255,255,255,0.65); }
+.btn-login {
+  width:100%; padding:15px; border:none; border-radius:12px;
+  font-size:16px; font-weight:700; cursor:pointer; transition:all .2s; margin-top:4px;
+}
+.btn-login.admin { background:linear-gradient(135deg,#3b6ff5,#5a8bff); color:#fff; box-shadow:0 6px 18px rgba(59,111,245,0.35); }
+.btn-login.member { background:linear-gradient(135deg,#2ecb8f,#1daa74); color:#fff; box-shadow:0 6px 18px rgba(46,203,143,0.35); }
+.error-msg { color:#ff6b6b; font-size:12.5px; margin-top:12px; text-align:center; min-height:18px; }
+
+/* ══ APP LAYOUT (logged in) ══ */
+.app-layout { flex:1; display:flex; flex-direction:column; width:100%; overflow:hidden; }
+
+/* TOPBAR */
+.topbar {
+  background:#fff; border-bottom:1px solid var(--border);
+  padding:0 16px; height:56px;
+  display:flex; align-items:center; gap:10px;
+  position:sticky; top:0; z-index:50;
+  padding-top:env(safe-area-inset-top,0);
+}
+.topbar .menu-btn { font-size:22px; cursor:pointer; }
+.topbar .page-title { font-size:15px; font-weight:700; }
+.topbar-right { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.icon-btn { width:36px; height:36px; border-radius:9px; border:1.5px solid var(--border); background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; position:relative; }
+.notif-dot { position:absolute; top:4px; right:4px; width:7px; height:7px; background:var(--accent2); border-radius:50%; border:2px solid #fff; }
+.avatar { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff; flex-shrink:0; }
+.avatar.admin-av { background:linear-gradient(135deg,#3b6ff5,#a366ff); }
+.avatar.member-av { background:linear-gradient(135deg,#2ecb8f,#3b6ff5); }
+
+/* CONTENT */
+.content { flex:1; overflow-y:auto; padding:16px; padding-bottom:80px; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:100;
+  background:#fff; border-top:1px solid var(--border);
+  display:flex; align-items:stretch;
+  padding-bottom:var(--safe-bottom);
+  box-shadow:0 -4px 20px rgba(0,0,0,0.07);
+}
+.nav-tab {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:8px 4px; cursor:pointer; transition:all .15s; gap:2px;
+  font-size:9.5px; font-weight:600; color:var(--text-secondary); text-align:center;
+}
+.nav-tab .tab-icon { font-size:20px; }
+.nav-tab.active { color:var(--accent); }
+.nav-tab.active.m-tab { color:var(--accent3); }
+.nav-tab .badge {
+  position:absolute; top:4px; right:calc(50% - 18px);
+  font-size:9px; font-weight:700; border-radius:20px; padding:1px 5px;
+  font-family:'JetBrains Mono',monospace;
+}
+.nav-tab { position:relative; }
+.badge.red { background:#ff5c5c; color:#fff; }
+.badge.yellow { background:#f7b731; color:#1a1f2e; }
+.badge.green { background:#2ecb8f; color:#fff; }
+
+/* DRAWER */
+.drawer-overlay { display:none; position:fixed; inset:0; background:rgba(15,22,38,0.5); z-index:200; }
+.drawer-overlay.show { display:block; }
+.drawer {
+  position:fixed; top:0; left:-280px; bottom:0; width:280px; z-index:201;
+  background:var(--sidebar-bg); transition:left .28s cubic-bezier(.4,0,.2,1);
+  display:flex; flex-direction:column; padding-top:env(safe-area-inset-top,0);
+}
+.drawer.open { left:0; }
+.drawer-logo { padding:20px 18px 16px; border-bottom:1px solid rgba(255,255,255,0.07); }
+.drawer-logo .brand { font-size:16px; font-weight:700; color:#fff; }
+.drawer-logo .sub { font-size:10px; color:rgba(168,178,204,0.6); margin-top:2px; font-family:'JetBrains Mono',monospace; }
+.role-tag { display:inline-block; margin-top:5px; font-size:9px; font-weight:700; padding:2px 8px; border-radius:20px; font-family:'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:.5px; }
+.role-tag.admin { background:rgba(59,111,245,0.2); color:#5a8bff; }
+.role-tag.member { background:rgba(46,203,143,0.2); color:#2ecb8f; }
+.drawer-nav { flex:1; overflow-y:auto; padding:10px 10px; }
+.nav-section-label { font-size:9px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; color:rgba(168,178,204,0.35); padding:0 8px; margin:10px 0 4px; }
+.drawer-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 10px; border-radius:9px; cursor:pointer;
+  color:rgba(168,178,204,0.75); font-size:13px; font-weight:450;
+  transition:all .15s; margin-bottom:1px;
+}
+.drawer-item:hover, .drawer-item.active { background:rgba(255,255,255,0.06); color:#fff; }
+.drawer-item.active.a-active { color:#5a8bff; background:rgba(59,111,245,0.12); font-weight:600; }
+.drawer-item.active.m-active { color:#2ecb8f; background:rgba(46,203,143,0.12); font-weight:600; }
+.drawer-item .d-icon { font-size:16px; width:22px; text-align:center; }
+.drawer-badge { margin-left:auto; font-size:9px; font-weight:700; border-radius:20px; padding:1px 6px; font-family:'JetBrains Mono',monospace; }
+.drawer-footer {
+  padding:12px 10px; border-top:1px solid rgba(255,255,255,0.07);
+  display:flex; align-items:center; gap:10px;
+}
+.drawer-footer .info .name { color:#fff; font-size:13px; font-weight:600; }
+.drawer-footer .info .role { font-size:10px; color:rgba(168,178,204,0.6); }
+.logout-btn { margin-left:auto; font-size:18px; cursor:pointer; opacity:.5; }
+
+/* ══ PAGES ══ */
+.page { display:none; animation:fadeup .25s ease; }
+.page.active { display:block; }
+
+/* CARDS */
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.stat-card {
+  background:var(--card-bg); border:1px solid var(--border);
+  border-radius:var(--radius); padding:14px 14px;
+  box-shadow:var(--shadow); position:relative; overflow:hidden;
+}
+.stat-card .label { font-size:10.5px; color:var(--text-secondary); font-weight:500; margin-bottom:5px; }
+.stat-card .value { font-size:22px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+.stat-card .change { font-size:10.5px; margin-top:3px; font-weight:500; }
+.stat-card .change.up { color:var(--accent3); }
+.stat-card .change.down { color:var(--accent2); }
+.stat-card .icon-bg { position:absolute; top:10px; right:12px; font-size:22px; opacity:.1; }
+.stat-card.blue { border-top:3px solid var(--accent); }
+.stat-card.red { border-top:3px solid var(--accent2); }
+.stat-card.green { border-top:3px solid var(--accent3); }
+.stat-card.yellow { border-top:3px solid var(--accent4); }
+
+.card { background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; margin-bottom:14px; }
+.card-header { padding:14px 16px 11px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.card-title { font-size:13.5px; font-weight:700; }
+.card-action { font-size:11px; color:var(--accent); cursor:pointer; font-weight:600; padding:4px 10px; border-radius:7px; border:1.5px solid rgba(59,111,245,0.2); }
+.card-body { padding:14px 16px; }
+
+/* SCROLLABLE TABLE */
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table { width:100%; border-collapse:collapse; min-width:380px; }
+th { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; color:var(--text-secondary); padding:8px 10px; text-align:left; border-bottom:1.5px solid var(--border); white-space:nowrap; }
+td { padding:10px 10px; font-size:12.5px; color:var(--text-primary); border-bottom:1px solid var(--border); white-space:nowrap; }
+tr:last-child td { border-bottom:none; }
+
+.chip { display:inline-flex; align-items:center; padding:2px 8px; border-radius:20px; font-size:10.5px; font-weight:600; }
+.chip.paid { background:rgba(46,203,143,0.12); color:#1bab77; }
+.chip.due { background:rgba(255,92,92,0.12); color:#c93a3a; }
+.chip.pending { background:rgba(247,183,49,0.14); color:#b88600; }
+.chip.open { background:rgba(59,111,245,0.12); color:var(--accent); }
+.chip.resolved { background:rgba(46,203,143,0.12); color:#1bab77; }
+.chip.wip { background:rgba(247,183,49,0.14); color:#b88600; }
+.chip.active { background:rgba(46,203,143,0.12); color:#1bab77; }
+
+/* SECTION HEADER */
+.section-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.section-hdr h2 { font-size:14px; font-weight:700; }
+
+/* BUTTONS */
+.btn { padding:9px 16px; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; border:none; transition:all .15s; }
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary.green { background:var(--accent3); }
+.btn-secondary { background:var(--bg); color:var(--text-secondary); border:1.5px solid var(--border); }
+
+/* QUICK ACTIONS */
+.qa-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+.qa-btn {
+  background:var(--card-bg); border:1.5px solid var(--border); border-radius:12px;
+  padding:14px 8px; text-align:center; cursor:pointer; transition:all .18s;
+  box-shadow:var(--shadow);
+}
+.qa-btn:active { transform:scale(0.96); }
+.qa-btn .qa-icon { font-size:22px; margin-bottom:5px; }
+.qa-btn .qa-label { font-size:10.5px; font-weight:600; color:var(--text-secondary); }
+
+/* NOTICES */
+.notice-item { display:flex; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); }
+.notice-item:last-child { border-bottom:none; }
+.notice-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.notice-icon.blue { background:rgba(59,111,245,0.1); }
+.notice-icon.red { background:rgba(255,92,92,0.1); }
+.notice-icon.green { background:rgba(46,203,143,0.1); }
+.notice-icon.yellow { background:rgba(247,183,49,0.12); }
+.notice-meta .n-title { font-size:12.5px; font-weight:600; }
+.notice-meta .n-desc { font-size:11.5px; color:var(--text-secondary); margin-top:2px; line-height:1.4; }
+.notice-time { margin-left:auto; font-size:10px; color:var(--text-secondary); white-space:nowrap; font-family:'JetBrains Mono',monospace; }
+
+/* PROGRESS */
+.prog-item { margin-bottom:12px; }
+.prog-item:last-child { margin-bottom:0; }
+.prog-row { display:flex; justify-content:space-between; margin-bottom:4px; }
+.prog-name { font-size:12px; font-weight:500; }
+.prog-pct { font-size:11.5px; font-weight:700; font-family:'JetBrains Mono',monospace; color:var(--text-secondary); }
+.progress-bar { height:6px; border-radius:10px; background:var(--border); overflow:hidden; }
+.progress-fill { height:100%; border-radius:10px; }
+
+/* MEMBER HERO */
+.member-hero {
+  background:linear-gradient(135deg,#1a2f1a,#1f3d35);
+  border-radius:16px; padding:20px 18px;
+  margin-bottom:14px; position:relative; overflow:hidden;
+}
+.member-hero::before { content:'🏠'; position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:60px; opacity:.08; }
+.mh-name { font-size:19px; font-weight:700; color:#fff; }
+.mh-flat { font-size:11.5px; color:rgba(255,255,255,0.55); margin-top:2px; font-family:'JetBrains Mono',monospace; }
+.mh-row { display:flex; align-items:center; justify-content:space-between; margin-top:14px; }
+.mh-balance { font-size:24px; font-weight:700; color:#2ecb8f; font-family:'JetBrains Mono',monospace; }
+.mh-balance-lbl { font-size:10px; color:rgba(255,255,255,0.45); margin-top:2px; }
+.mh-status { display:inline-block; font-size:10px; font-weight:700; padding:3px 10px; border-radius:20px; margin-top:6px; }
+
+/* MODAL */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(15,22,38,0.55); z-index:300; align-items:flex-end; justify-content:center; backdrop-filter:blur(4px); }
+.modal-overlay.show { display:flex; }
+.modal {
+  background:#fff; border-radius:20px 20px 0 0; width:100%;
+  max-height:90vh; overflow-y:auto;
+  box-shadow:0 -8px 40px rgba(0,0,0,0.15);
+  animation:slideup .25s ease;
+  padding-bottom:var(--safe-bottom);
+}
+@keyframes slideup { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-handle { width:38px; height:4px; background:#dde3f0; border-radius:4px; margin:12px auto 4px; }
+.modal-header { padding:12px 18px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-title { font-size:14.5px; font-weight:700; }
+.modal-close { width:28px; height:28px; border-radius:7px; border:1.5px solid var(--border); background:none; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); }
+.modal-body { padding:16px 18px; }
+.form-row { margin-bottom:12px; }
+.form-row label { display:block; font-size:10.5px; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px; }
+.form-row input, .form-row select, .form-row textarea {
+  width:100%; padding:11px 12px; border:1.5px solid var(--border);
+  border-radius:10px; font-size:14px; color:var(--text-primary);
+  outline:none; transition:border-color .15s; background:#fff;
+}
+.form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color:var(--accent); }
+.form-row textarea { resize:none; min-height:80px; }
+.form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.modal-footer { padding:12px 18px; border-top:1px solid var(--border); display:flex; gap:8px; }
+.modal-footer .btn { flex:1; padding:12px; text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- ══ SCREEN 1: LOGIN ══ -->
+<div class="screen active" id="screen-login">
+  <div class="login-brand">
+    <span class="logo-icon">🏢</span>
+    <h1>SocietyBMS</h1>
+    <p>Green Valley Heights — Surat</p>
+  </div>
+
+  <div class="role-selector">
+    <button class="role-btn active-admin" id="roleBtn-admin" onclick="switchRole('admin')">🛡️ Admin</button>
+    <button class="role-btn" id="roleBtn-member" onclick="switchRole('member')">👤 Member</button>
+  </div>
+
+  <div class="login-card">
+    <div class="form-title" id="login-form-title">Admin Login</div>
+
+    <div id="admin-fields">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="admin-user" placeholder="admin" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="admin-pass" placeholder="••••••••">
+      </div>
+      <div class="hint-box">Demo: username <b>admin</b> · password <b>admin123</b></div>
+    </div>
+
+    <div id="member-fields" style="display:none">
+      <div class="form-group">
+        <label>Flat Number</label>
+        <input type="text" id="member-flat" placeholder="e.g. A-101" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="member-pass" placeholder="••••••">
+      </div>
+      <div class="hint-box">
+        Demo flats:<br>
+        <b>A-101</b> / pass <b>ram123</b> (Ramesh Shah)<br>
+        <b>B-204</b> / pass <b>pri456</b> (Priya Mehta)<br>
+        <b>C-302</b> / pass <b>sur789</b> (Suresh Patel)
+      </div>
+    </div>
+
+    <button class="btn-login admin" id="login-btn" onclick="doLogin()">Login as Admin</button>
+    <div class="error-msg" id="login-error"></div>
+  </div>
+</div>
+
+
+<!-- ══ SCREEN 2: ADMIN ══ -->
+<div class="screen" id="screen-admin">
+  <!-- Drawer Overlay -->
+  <div class="drawer-overlay" id="admin-drawer-overlay" onclick="closeDrawer('admin')"></div>
+
+  <!-- Side Drawer -->
+  <div class="drawer" id="admin-drawer">
+    <div class="drawer-logo">
+      <div class="brand">🏢 SocietyBMS</div>
+      <div class="sub">Green Valley Heights</div>
+      <span class="role-tag admin">Admin Panel</span>
+    </div>
+    <div class="drawer-nav">
+      <div class="nav-section-label">Main</div>
+      <div class="drawer-item active a-active" onclick="adminPage('dashboard',this)"><span class="d-icon">📊</span>Dashboard</div>
+      <div class="drawer-item" onclick="adminPage('residents',this)"><span class="d-icon">👥</span>Residents</div>
+      <div class="drawer-item" onclick="adminPage('flats',this)"><span class="d-icon">🏠</span>Flats / Units</div>
+      <div class="nav-section-label">Finance</div>
+      <div class="drawer-item" onclick="adminPage('maintenance',this)"><span class="d-icon">💰</span>Maintenance Fees<span class="drawer-badge badge red">8</span></div>
+      <div class="drawer-item" onclick="adminPage('expenses',this)"><span class="d-icon">📋</span>Expenses</div>
+      <div class="drawer-item" onclick="adminPage('parking',this)"><span class="d-icon">🚗</span>Parking</div>
+      <div class="nav-section-label">Operations</div>
+      <div class="drawer-item" onclick="adminPage('complaints',this)"><span class="d-icon">🔧</span>Complaints<span class="drawer-badge badge yellow">3</span></div>
+      <div class="drawer-item" onclick="adminPage('visitors',this)"><span class="d-icon">🪪</span>Visitor Log</div>
+      <div class="drawer-item" onclick="adminPage('staff',this)"><span class="d-icon">👷</span>Staff / Guards</div>
+      <div class="nav-section-label">Utilities</div>
+      <div class="drawer-item" onclick="adminPage('notices',this)"><span class="d-icon">📢</span>Notices<span class="drawer-badge badge green">New</span></div>
+      <div class="drawer-item" onclick="adminPage('amenities',this)"><span class="d-icon">🏊</span>Amenities</div>
+      <div class="drawer-item" onclick="adminPage('reports',this)"><span class="d-icon">📈</span>Reports</div>
+    </div>
+    <div class="drawer-footer">
+      <div class="avatar admin-av">A</div>
+      <div class="info"><div class="name">Admin User</div><div class="role">Secretary</div></div>
+      <span class="logout-btn" onclick="logout()">🚪</span>
+    </div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Topbar -->
+    <div class="topbar">
+      <span class="menu-btn" onclick="openDrawer('admin')">☰</span>
+      <div class="page-title" id="admin-page-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="icon-btn">🔔<span class="notif-dot"></span></div>
+        <div class="avatar admin-av">A</div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="ap-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card blue"><div class="label">Total Flats</div><div class="value">120</div><div class="change up">▲ 4 new</div><div class="icon-bg">🏠</div></div>
+          <div class="stat-card green"><div class="label">Collected (Mar)</div><div class="value">₹2.4L</div><div class="change up">▲ 92%</div><div class="icon-bg">💰</div></div>
+          <div class="stat-card red"><div class="label">Dues Pending</div><div class="value">₹38K</div><div class="change down">▼ 8 flats</div><div class="icon-bg">⚠️</div></div>
+          <div class="stat-card yellow"><div class="label">Open Complaints</div><div class="value">7</div><div class="change up">▲ 2 resolved</div><div class="icon-bg">🔧</div></div>
+        </div>
+        <div class="section-hdr"><h2>⚡ Quick Actions</h2></div>
+        <div class="qa-grid">
+          <div class="qa-btn" onclick="openModal('modal-payment')"><div class="qa-icon">💳</div><div class="qa-label">Record Payment</div></div>
+          <div class="qa-btn" onclick="openModal('modal-complaint')"><div class="qa-icon">🔧</div><div class="qa-label">New Complaint</div></div>
+          <div class="qa-btn" onclick="openModal('modal-notice')"><div class="qa-icon">📢</div><div class="qa-label">Post Notice</div></div>
+          <div class="qa-btn" onclick="openModal('modal-visitor')"><div class="qa-icon">🪪</div><div class="qa-label">Visitor Entry</div></div>
+          <div class="qa-btn" onclick="openModal('modal-resident')"><div class="qa-icon">👤</div><div class="qa-label">Add Resident</div></div>
+          <div class="qa-btn" onclick="adminPage('reports',null)"><div class="qa-icon">📈</div><div class="qa-label">Reports</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💰 Recent Payments</div><div class="card-action" onclick="adminPage('maintenance',null)">View All</div></div>
+          <div class="card-body" style="padding:0"><div class="table-wrap">
+            <table><thead><tr><th>Flat</th><th>Resident</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+              <tr><td><b>A-101</b></td><td>Ramesh Shah</td><td>₹3,000</td><td><span class="chip paid">Paid</span></td></tr>
+              <tr><td><b>B-204</b></td><td>Priya Mehta</td><td>₹3,000</td><td><span class="chip due">Due</span></td></tr>
+              <tr><td><b>C-302</b></td><td>Suresh Patel</td><td>₹3,500</td><td><span class="chip paid">Paid</span></td></tr>
+              <tr><td><b>A-105</b></td><td>Anita Joshi</td><td>₹3,000</td><td><span class="chip pending">Pending</span></td></tr>
+            </tbody></table>
+          </div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📢 Notices</div><div class="card-action" onclick="adminPage('notices',null)">View All</div></div>
+          <div class="card-body">
+            <div class="notice-item"><div class="notice-icon blue">🏗️</div><div class="notice-meta"><div class="n-title">Lift Maintenance</div><div class="n-desc">Lift B closed 30 Mar 9AM–5PM</div></div><div class="notice-time">1h</div></div>
+            <div class="notice-item"><div class="notice-icon red">🚫</div><div class="notice-meta"><div class="n-title">Water Shortage</div><div class="n-desc">No supply 11AM–3PM tomorrow</div></div><div class="notice-time">3h</div></div>
+            <div class="notice-item"><div class="notice-icon green">🎉</div><div class="notice-meta"><div class="n-title">AGM Meeting</div><div class="n-desc">5 April 2026 @ 7PM</div></div><div class="notice-time">1d</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔧 Open Complaints</div></div>
+          <div class="card-body" style="padding:0"><div class="table-wrap">
+            <table><thead><tr><th>ID</th><th>Flat</th><th>Issue</th><th>Status</th></tr></thead><tbody>
+              <tr><td><b>#C047</b></td><td>A-201</td><td>Leaking pipe</td><td><span class="chip open">Open</span></td></tr>
+              <tr><td><b>#C046</b></td><td>B-102</td><td>Street light</td><td><span class="chip wip">In Progress</span></td></tr>
+              <tr><td><b>#C045</b></td><td>C-301</td><td>Gate remote</td><td><span class="chip resolved">Resolved</span></td></tr>
+            </tbody></table>
+          </div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🏊 Amenity Usage</div></div>
+          <div class="card-body">
+            <div class="prog-item"><div class="prog-row"><div class="prog-name">🏊 Pool</div><div class="prog-pct">74%</div></div><div class="progress-bar"><div class="progress-fill" style="width:74%;background:#3b6ff5"></div></div></div>
+            <div class="prog-item"><div class="prog-row"><div class="prog-name">🏋️ Gym</div><div class="prog-pct">48%</div></div><div class="progress-bar"><div class="progress-fill" style="width:48%;background:#2ecb8f"></div></div></div>
+            <div class="prog-item"><div class="prog-row"><div class="prog-name">🎾 Tennis</div><div class="prog-pct">20%</div></div><div class="progress-bar"><div class="progress-fill" style="width:20%;background:#f7b731"></div></div></div>
+            <div class="prog-item"><div class="prog-row"><div class="prog-name">🎮 Clubhouse</div><div class="prog-pct">35%</div></div><div class="progress-bar"><div class="progress-fill" style="width:35%;background:#a366ff"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESIDENTS -->
+      <div class="page" id="ap-residents">
+        <div class="section-hdr"><h2>👥 Residents</h2><button class="btn btn-primary" onclick="openModal('modal-resident')">+ Add</button></div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Flat</th><th>Phone</th><th>Type</th><th>Status</th></tr></thead><tbody>
+            <tr><td><b>Ramesh Shah</b></td><td>A-101</td><td>98765 43210</td><td>Owner</td><td><span class="chip active">Active</span></td></tr>
+            <tr><td><b>Priya Mehta</b></td><td>B-204</td><td>91234 56789</td><td>Tenant</td><td><span class="chip active">Active</span></td></tr>
+            <tr><td><b>Suresh Patel</b></td><td>C-302</td><td>99887 65432</td><td>Owner</td><td><span class="chip active">Active</span></td></tr>
+            <tr><td><b>Anita Joshi</b></td><td>A-105</td><td>87654 32109</td><td>Owner</td><td><span class="chip pending">Inactive</span></td></tr>
+            <tr><td><b>Vikram Desai</b></td><td>D-401</td><td>76543 21098</td><td>Tenant</td><td><span class="chip active">Active</span></td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- FLATS -->
+      <div class="page" id="ap-flats">
+        <div class="section-hdr"><h2>🏠 Flats / Units</h2><button class="btn btn-primary">+ Add</button></div>
+        <div class="stats-grid">
+          <div class="stat-card blue"><div class="label">Total</div><div class="value">120</div><div class="icon-bg">🏠</div></div>
+          <div class="stat-card green"><div class="label">Occupied</div><div class="value">108</div><div class="icon-bg">✅</div></div>
+          <div class="stat-card yellow"><div class="label">Vacant</div><div class="value">12</div><div class="icon-bg">🔑</div></div>
+          <div class="stat-card red"><div class="label">Renovation</div><div class="value">3</div><div class="icon-bg">🔨</div></div>
+        </div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Flat</th><th>Wing</th><th>Type</th><th>Status</th><th>Resident</th></tr></thead><tbody>
+            <tr><td><b>A-101</b></td><td>A</td><td>2 BHK</td><td><span class="chip paid">Occupied</span></td><td>Ramesh Shah</td></tr>
+            <tr><td><b>A-102</b></td><td>A</td><td>3 BHK</td><td><span class="chip due">Vacant</span></td><td>—</td></tr>
+            <tr><td><b>B-204</b></td><td>B</td><td>2 BHK</td><td><span class="chip paid">Occupied</span></td><td>Priya Mehta</td></tr>
+            <tr><td><b>C-302</b></td><td>C</td><td>4 BHK</td><td><span class="chip paid">Occupied</span></td><td>Suresh Patel</td></tr>
+            <tr><td><b>D-401</b></td><td>D</td><td>2 BHK</td><td><span class="chip wip">Renovation</span></td><td>—</td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- MAINTENANCE -->
+      <div class="page" id="ap-maintenance">
+        <div class="section-hdr"><h2>💰 Maintenance Fees</h2><button class="btn btn-primary" onclick="openModal('modal-payment')">+ Record</button></div>
+        <div class="stats-grid">
+          <div class="stat-card green"><div class="label">Collected</div><div class="value">₹2.4L</div><div class="icon-bg">✅</div></div>
+          <div class="stat-card red"><div class="label">Pending</div><div class="value">₹38K</div><div class="icon-bg">⚠️</div></div>
+          <div class="stat-card blue"><div class="label">Flats Paid</div><div class="value">112</div><div class="icon-bg">🏠</div></div>
+          <div class="stat-card yellow"><div class="label">Overdue</div><div class="value">8</div><div class="icon-bg">🕐</div></div>
+        </div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Flat</th><th>Resident</th><th>Month</th><th>Amount</th><th>Mode</th><th>Status</th></tr></thead><tbody>
+            <tr><td><b>A-101</b></td><td>Ramesh Shah</td><td>Mar 2026</td><td>₹3,000</td><td>UPI</td><td><span class="chip paid">Paid</span></td></tr>
+            <tr><td><b>B-204</b></td><td>Priya Mehta</td><td>Mar 2026</td><td>₹3,000</td><td>—</td><td><span class="chip due">Due</span></td></tr>
+            <tr><td><b>C-302</b></td><td>Suresh Patel</td><td>Mar 2026</td><td>₹3,500</td><td>Bank</td><td><span class="chip paid">Paid</span></td></tr>
+            <tr><td><b>A-105</b></td><td>Anita Joshi</td><td>Mar 2026</td><td>₹3,000</td><td>—</td><td><span class="chip pending">Pending</span></td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- EXPENSES -->
+      <div class="page" id="ap-expenses">
+        <div class="section-hdr"><h2>📋 Expenses</h2><button class="btn btn-primary">+ Add</button></div>
+        <div class="stats-grid">
+          <div class="stat-card blue"><div class="label">This Month</div><div class="value">₹85K</div><div class="icon-bg">📋</div></div>
+          <div class="stat-card red"><div class="label">Repairs</div><div class="value">₹32K</div><div class="icon-bg">🔧</div></div>
+          <div class="stat-card green"><div class="label">Salaries</div><div class="value">₹42K</div><div class="icon-bg">👷</div></div>
+          <div class="stat-card yellow"><div class="label">Utilities</div><div class="value">₹11K</div><div class="icon-bg">💡</div></div>
+        </div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead><tbody>
+            <tr><td>25 Mar</td><td>Repairs</td><td>Compound wall patch</td><td>₹15,000</td></tr>
+            <tr><td>22 Mar</td><td>Salaries</td><td>Security staff salary</td><td>₹24,000</td></tr>
+            <tr><td>20 Mar</td><td>Utilities</td><td>Electricity bill</td><td>₹7,500</td></tr>
+            <tr><td>18 Mar</td><td>Repairs</td><td>Gate motor repair</td><td>₹8,500</td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- PARKING -->
+      <div class="page" id="ap-parking">
+        <div class="section-hdr"><h2>🚗 Parking</h2></div>
+        <div class="stats-grid">
+          <div class="stat-card blue"><div class="label">Total Slots</div><div class="value">130</div><div class="icon-bg">🅿️</div></div>
+          <div class="stat-card green"><div class="label">Allotted</div><div class="value">112</div><div class="icon-bg">✅</div></div>
+          <div class="stat-card yellow"><div class="label">Available</div><div class="value">18</div><div class="icon-bg">🔑</div></div>
+          <div class="stat-card red"><div class="label">Fee Due</div><div class="value">₹4.5K</div><div class="icon-bg">💰</div></div>
+        </div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Slot</th><th>Flat</th><th>Vehicle</th><th>Fee</th><th>Status</th></tr></thead><tbody>
+            <tr><td><b>P-01</b></td><td>A-101</td><td>GJ05 AR 1234</td><td>₹500</td><td><span class="chip paid">Paid</span></td></tr>
+            <tr><td><b>P-15</b></td><td>B-204</td><td>GJ05 BX 5678</td><td>₹500</td><td><span class="chip due">Due</span></td></tr>
+            <tr><td><b>P-22</b></td><td>C-302</td><td>GJ05 CZ 9012</td><td>₹500</td><td><span class="chip paid">Paid</span></td></tr>
+            <tr><td><b>P-23</b></td><td>C-302</td><td>GJ05 CZ 0034</td><td>₹500</td><td><span class="chip paid">Paid</span></td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- COMPLAINTS -->
+      <div class="page" id="ap-complaints">
+        <div class="section-hdr"><h2>🔧 Complaints</h2><button class="btn btn-primary" onclick="openModal('modal-complaint')">+ New</button></div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Flat</th><th>Category</th><th>Issue</th><th>Status</th></tr></thead><tbody>
+            <tr><td><b>#C047</b></td><td>A-201</td><td>Plumbing</td><td>Leaking pipe</td><td><span class="chip open">Open</span></td></tr>
+            <tr><td><b>#C046</b></td><td>B-102</td><td>Electrical</td><td>Street light</td><td><span class="chip wip">In Progress</span></td></tr>
+            <tr><td><b>#C045</b></td><td>C-301</td><td>Security</td><td>Gate remote</td><td><span class="chip resolved">Resolved</span></td></tr>
+            <tr><td><b>#C044</b></td><td>D-405</td><td>Housekeeping</td><td>Garbage issue</td><td><span class="chip open">Open</span></td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- VISITORS -->
+      <div class="page" id="ap-visitors">
+        <div class="section-hdr"><h2>🪪 Visitor Log</h2><button class="btn btn-primary" onclick="openModal('modal-visitor')">+ Entry</button></div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Flat</th><th>Purpose</th><th>In</th><th>Out</th><th>Status</th></tr></thead><tbody>
+            <tr><td><b>Raju Electrician</b></td><td>C-302</td><td>Repair</td><td>10:00 AM</td><td>11:30 AM</td><td><span class="chip resolved">Exited</span></td></tr>
+            <tr><td><b>Amazon Delivery</b></td><td>A-101</td><td>Delivery</td><td>12:15 PM</td><td>12:22 PM</td><td><span class="chip resolved">Exited</span></td></tr>
+            <tr><td><b>Prakash Mehta</b></td><td>B-204</td><td>Guest</td><td>4:00 PM</td><td>—</td><td><span class="chip open">Inside</span></td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- STAFF -->
+      <div class="page" id="ap-staff">
+        <div class="section-hdr"><h2>👷 Staff / Guards</h2></div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Role</th><th>Shift</th><th>Phone</th><th>Status</th></tr></thead><tbody>
+            <tr><td><b>Ramvilas</b></td><td>Guard</td><td>6AM–2PM</td><td>94000 11111</td><td><span class="chip active">On Duty</span></td></tr>
+            <tr><td><b>Sanjay</b></td><td>Guard</td><td>2PM–10PM</td><td>94000 22222</td><td><span class="chip active">On Duty</span></td></tr>
+            <tr><td><b>Champa Bai</b></td><td>Sweeper</td><td>7AM–11AM</td><td>94000 33333</td><td><span class="chip active">On Duty</span></td></tr>
+            <tr><td><b>Ramu</b></td><td>Maintenance</td><td>9AM–5PM</td><td>94000 44444</td><td><span class="chip pending">Leave</span></td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- NOTICES -->
+      <div class="page" id="ap-notices">
+        <div class="section-hdr"><h2>📢 Notice Board</h2><button class="btn btn-primary" onclick="openModal('modal-notice')">+ Post</button></div>
+        <div class="card"><div class="card-body">
+          <div class="notice-item"><div class="notice-icon blue">🏗️</div><div class="notice-meta"><div class="n-title">Lift Maintenance</div><div class="n-desc">Lift B closed 30 Mar 9AM–5PM. Use Lift A.</div></div><div class="notice-time">1h</div></div>
+          <div class="notice-item"><div class="notice-icon red">🚫</div><div class="notice-meta"><div class="n-title">Water Shortage</div><div class="n-desc">No supply 11AM–3PM tomorrow (30 Mar)</div></div><div class="notice-time">3h</div></div>
+          <div class="notice-item"><div class="notice-icon green">🎉</div><div class="notice-meta"><div class="n-title">AGM Meeting</div><div class="n-desc">5 April 2026 @ 7PM — Clubhouse</div></div><div class="notice-time">1d</div></div>
+          <div class="notice-item"><div class="notice-icon yellow">🚗</div><div class="notice-meta"><div class="n-title">Parking Rules Updated</div><div class="n-desc">No double parking from Monday</div></div><div class="notice-time">2d</div></div>
+          <div class="notice-item"><div class="notice-icon blue">🎆</div><div class="notice-meta"><div class="n-title">Holi Celebration</div><div class="n-desc">Society Holi Event on 14 Mar 10AM</div></div><div class="notice-time">5d</div></div>
+        </div></div>
+      </div>
+
+      <!-- AMENITIES -->
+      <div class="page" id="ap-amenities">
+        <div class="section-hdr"><h2>🏊 Amenities</h2></div>
+        <div class="stats-grid">
+          <div class="stat-card blue"><div class="label">Pool</div><div class="value">74%</div><div class="change up">▲ Active</div><div class="icon-bg">🏊</div></div>
+          <div class="stat-card green"><div class="label">Gym</div><div class="value">48%</div><div class="change up">▲ Active</div><div class="icon-bg">🏋️</div></div>
+          <div class="stat-card yellow"><div class="label">Tennis</div><div class="value">20%</div><div class="icon-bg">🎾</div></div>
+          <div class="stat-card red"><div class="label">Clubhouse</div><div class="value">35%</div><div class="icon-bg">🎮</div></div>
+        </div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Amenity</th><th>Timing</th><th>Capacity</th><th>Status</th></tr></thead><tbody>
+            <tr><td>🏊 Swimming Pool</td><td>6AM–9PM</td><td>30 persons</td><td><span class="chip active">Open</span></td></tr>
+            <tr><td>🏋️ Gym</td><td>5AM–10PM</td><td>20 persons</td><td><span class="chip active">Open</span></td></tr>
+            <tr><td>🎾 Tennis Court</td><td>6AM–8PM</td><td>4 persons</td><td><span class="chip active">Open</span></td></tr>
+            <tr><td>🎮 Clubhouse</td><td>10AM–10PM</td><td>50 persons</td><td><span class="chip active">Open</span></td></tr>
+            <tr><td>🧒 Play Area</td><td>7AM–7PM</td><td>—</td><td><span class="chip wip">Maintenance</span></td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="ap-reports">
+        <div class="section-hdr"><h2>📈 Reports</h2></div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 March 2026 Summary</div></div>
+          <div class="card-body">
+            <div class="prog-item"><div class="prog-row"><div class="prog-name">💰 Collection Rate</div><div class="prog-pct">92%</div></div><div class="progress-bar"><div class="progress-fill" style="width:92%;background:#3b6ff5"></div></div></div>
+            <div class="prog-item"><div class="prog-row"><div class="prog-name">🔧 Complaints Resolved</div><div class="prog-pct">71%</div></div><div class="progress-bar"><div class="progress-fill" style="width:71%;background:#2ecb8f"></div></div></div>
+            <div class="prog-item"><div class="prog-row"><div class="prog-name">🏠 Occupancy</div><div class="prog-pct">90%</div></div><div class="progress-bar"><div class="progress-fill" style="width:90%;background:#f7b731"></div></div></div>
+            <div class="prog-item"><div class="prog-row"><div class="prog-name">📉 Expenses vs Budget</div><div class="prog-pct">85%</div></div><div class="progress-bar"><div class="progress-fill" style="width:85%;background:#a366ff"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💰 Financial Summary</div></div>
+          <div class="card-body"><div class="table-wrap">
+            <table><thead><tr><th>Month</th><th>Collected</th><th>Expenses</th><th>Balance</th></tr></thead><tbody>
+              <tr><td>Mar 2026</td><td>₹2,40,000</td><td>₹85,000</td><td><b style="color:#2ecb8f">₹1,55,000</b></td></tr>
+              <tr><td>Feb 2026</td><td>₹2,35,000</td><td>₹91,000</td><td><b style="color:#2ecb8f">₹1,44,000</b></td></tr>
+              <tr><td>Jan 2026</td><td>₹2,28,000</td><td>₹78,000</td><td><b style="color:#2ecb8f">₹1,50,000</b></td></tr>
+            </tbody></table>
+          </div></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav" id="admin-bottom-nav">
+      <div class="nav-tab active" id="abt-dashboard" onclick="adminBottomNav('dashboard',this)"><span class="tab-icon">📊</span>Dashboard</div>
+      <div class="nav-tab" id="abt-maintenance" onclick="adminBottomNav('maintenance',this)"><span class="tab-icon">💰</span>Finance<span class="badge red">8</span></div>
+      <div class="nav-tab" id="abt-complaints" onclick="adminBottomNav('complaints',this)"><span class="tab-icon">🔧</span>Complaints<span class="badge yellow">3</span></div>
+      <div class="nav-tab" id="abt-notices" onclick="adminBottomNav('notices',this)"><span class="tab-icon">📢</span>Notices</div>
+      <div class="nav-tab" id="abt-more" onclick="openDrawer('admin')"><span class="tab-icon">☰</span>More</div>
+    </div>
+
+  </div><!-- /app-layout -->
+</div><!-- /screen-admin -->
+
+
+<!-- ══ SCREEN 3: MEMBER ══ -->
+<div class="screen" id="screen-member">
+  <div class="drawer-overlay" id="member-drawer-overlay" onclick="closeDrawer('member')"></div>
+
+  <div class="drawer" id="member-drawer">
+    <div class="drawer-logo">
+      <div class="brand">🏢 SocietyBMS</div>
+      <div class="sub">Green Valley Heights</div>
+      <span class="role-tag member">Member Portal</span>
+    </div>
+    <div class="drawer-nav">
+      <div class="nav-section-label">My Account</div>
+      <div class="drawer-item active m-active" onclick="memberPage('home',this)"><span class="d-icon">🏠</span>My Dashboard</div>
+      <div class="drawer-item" onclick="memberPage('maintenance',this)"><span class="d-icon">💰</span>My Payments</div>
+      <div class="drawer-item" onclick="memberPage('complaints',this)"><span class="d-icon">🔧</span>My Complaints</div>
+      <div class="nav-section-label">Society</div>
+      <div class="drawer-item" onclick="memberPage('notices',this)"><span class="d-icon">📢</span>Notice Board</div>
+      <div class="drawer-item" onclick="memberPage('amenities',this)"><span class="d-icon">🏊</span>Amenities</div>
+      <div class="drawer-item" onclick="memberPage('visitors',this)"><span class="d-icon">🪪</span>My Visitors</div>
+      <div class="drawer-item" onclick="memberPage('parking',this)"><span class="d-icon">🚗</span>My Parking</div>
+    </div>
+    <div class="drawer-footer">
+      <div class="avatar member-av" id="member-avatar-text2">R</div>
+      <div class="info"><div class="name" id="member-sidebar-name2">—</div><div class="role" id="member-sidebar-flat2">—</div></div>
+      <span class="logout-btn" onclick="logout()">🚪</span>
+    </div>
+  </div>
+
+  <div class="app-layout">
+    <div class="topbar">
+      <span class="menu-btn" onclick="openDrawer('member')">☰</span>
+      <div class="page-title" id="member-page-title">My Dashboard</div>
+      <div class="topbar-right">
+        <div class="icon-btn">🔔</div>
+        <div class="avatar member-av" id="member-topbar-avatar">R</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- MEMBER HOME -->
+      <div class="page active" id="mp-home">
+        <div class="member-hero">
+          <div class="mh-name" id="mh-name">—</div>
+          <div class="mh-flat" id="mh-flat">—</div>
+          <div class="mh-row">
+            <div>
+              <div class="mh-balance" id="mh-balance">₹0</div>
+              <div class="mh-balance-lbl">Outstanding Balance</div>
+              <div class="mh-status" id="mh-status">✅ All Clear</div>
+            </div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card green"><div class="label">Last Payment</div><div class="value" id="ms-last-pay" style="font-size:18px">₹3,000</div><div class="icon-bg">💳</div></div>
+          <div class="stat-card yellow"><div class="label">My Complaints</div><div class="value" id="ms-complaints">0</div><div class="icon-bg">🔧</div></div>
+        </div>
+        <div class="qa-grid">
+          <div class="qa-btn" onclick="openModal('modal-pay-request')"><div class="qa-icon">💳</div><div class="qa-label">Pay Maintenance</div></div>
+          <div class="qa-btn" onclick="openModal('modal-complaint')"><div class="qa-icon">🔧</div><div class="qa-label">Raise Complaint</div></div>
+          <div class="qa-btn" onclick="openModal('modal-visitor')"><div class="qa-icon">🪪</div><div class="qa-label">Pre-Approve Visitor</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💰 Recent Payments</div><div class="card-action" onclick="memberPage('maintenance',null)">View All</div></div>
+          <div class="card-body" style="padding:0"><div class="table-wrap">
+            <table id="member-payment-table"><thead><tr><th>Month</th><th>Amount</th><th>Mode</th><th>Status</th></tr></thead><tbody></tbody></table>
+          </div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📢 Society Notices</div></div>
+          <div class="card-body">
+            <div class="notice-item"><div class="notice-icon blue">🏗️</div><div class="notice-meta"><div class="n-title">Lift Maintenance</div><div class="n-desc">Lift B closed 30 Mar 9AM–5PM</div></div><div class="notice-time">1h</div></div>
+            <div class="notice-item"><div class="notice-icon red">🚫</div><div class="notice-meta"><div class="n-title">Water Shortage</div><div class="n-desc">No supply 11AM–3PM tomorrow</div></div><div class="notice-time">3h</div></div>
+            <div class="notice-item"><div class="notice-icon green">🎉</div><div class="notice-meta"><div class="n-title">AGM Meeting</div><div class="n-desc">5 April 2026 @ 7PM</div></div><div class="notice-time">1d</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBER PAYMENTS -->
+      <div class="page" id="mp-maintenance">
+        <div class="section-hdr"><h2>💰 My Payments</h2><button class="btn btn-primary" style="background:#2ecb8f" onclick="openModal('modal-pay-request')">Pay Now</button></div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table id="member-full-payment-table"><thead><tr><th>Month</th><th>Amount</th><th>Due</th><th>Paid On</th><th>Mode</th><th>Status</th></tr></thead><tbody></tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- MEMBER COMPLAINTS -->
+      <div class="page" id="mp-complaints">
+        <div class="section-hdr"><h2>🔧 My Complaints</h2><button class="btn btn-primary" style="background:#2ecb8f" onclick="openModal('modal-complaint')">+ Raise</button></div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table id="member-complaint-table"><thead><tr><th>ID</th><th>Category</th><th>Description</th><th>Date</th><th>Status</th></tr></thead><tbody></tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- MEMBER NOTICES -->
+      <div class="page" id="mp-notices">
+        <div class="section-hdr"><h2>📢 Notice Board</h2></div>
+        <div class="card"><div class="card-body">
+          <div class="notice-item"><div class="notice-icon blue">🏗️</div><div class="notice-meta"><div class="n-title">Lift Maintenance</div><div class="n-desc">Lift B closed 30 Mar 9AM–5PM. Use Lift A.</div></div><div class="notice-time">1h</div></div>
+          <div class="notice-item"><div class="notice-icon red">🚫</div><div class="notice-meta"><div class="n-title">Water Shortage</div><div class="n-desc">No supply 11AM–3PM tomorrow (30 Mar)</div></div><div class="notice-time">3h</div></div>
+          <div class="notice-item"><div class="notice-icon green">🎉</div><div class="notice-meta"><div class="n-title">AGM Meeting</div><div class="n-desc">5 April 2026 @ 7PM — Clubhouse</div></div><div class="notice-time">1d</div></div>
+          <div class="notice-item"><div class="notice-icon yellow">🚗</div><div class="notice-meta"><div class="n-title">Parking Rules Updated</div><div class="n-desc">No double parking from Monday</div></div><div class="notice-time">2d</div></div>
+        </div></div>
+      </div>
+
+      <!-- MEMBER AMENITIES -->
+      <div class="page" id="mp-amenities">
+        <div class="section-hdr"><h2>🏊 Amenities</h2></div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Amenity</th><th>Timing</th><th>Status</th></tr></thead><tbody>
+            <tr><td>🏊 Swimming Pool</td><td>6AM–9PM</td><td><span class="chip active">Open</span></td></tr>
+            <tr><td>🏋️ Gym</td><td>5AM–10PM</td><td><span class="chip active">Open</span></td></tr>
+            <tr><td>🎾 Tennis Court</td><td>6AM–8PM</td><td><span class="chip active">Open</span></td></tr>
+            <tr><td>🎮 Clubhouse</td><td>10AM–10PM</td><td><span class="chip active">Open</span></td></tr>
+            <tr><td>🧒 Play Area</td><td>7AM–7PM</td><td><span class="chip wip">Maintenance</span></td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- MEMBER VISITORS -->
+      <div class="page" id="mp-visitors">
+        <div class="section-hdr"><h2>🪪 My Visitors</h2><button class="btn btn-primary" style="background:#2ecb8f" onclick="openModal('modal-visitor')">+ Pre-Approve</button></div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table><thead><tr><th>Name</th><th>Purpose</th><th>In Time</th><th>Status</th></tr></thead><tbody>
+            <tr><td><b>Mohan Lal</b></td><td>Delivery</td><td>10:20 AM</td><td><span class="chip resolved">Exited</span></td></tr>
+            <tr><td><b>Mama Ji</b></td><td>Guest</td><td>3:00 PM</td><td><span class="chip resolved">Exited</span></td></tr>
+          </tbody></table>
+        </div></div></div>
+      </div>
+
+      <!-- MEMBER PARKING -->
+      <div class="page" id="mp-parking">
+        <div class="section-hdr"><h2>🚗 My Parking</h2></div>
+        <div class="card"><div class="card-body" style="padding:0"><div class="table-wrap">
+          <table id="member-parking-table"><thead><tr><th>Slot</th><th>Vehicle</th><th>Fee</th><th>Status</th></tr></thead><tbody></tbody></table>
+        </div></div></div>
+      </div>
+
+    </div><!-- /content -->
+
+    <!-- Bottom Nav Member -->
+    <div class="bottom-nav">
+      <div class="nav-tab active m-tab" id="mbt-home" onclick="memberBottomNav('home',this)"><span class="tab-icon">🏠</span>Home</div>
+      <div class="nav-tab m-tab" id="mbt-maintenance" onclick="memberBottomNav('maintenance',this)"><span class="tab-icon">💰</span>Payments</div>
+      <div class="nav-tab m-tab" id="mbt-complaints" onclick="memberBottomNav('complaints',this)"><span class="tab-icon">🔧</span>Complaints</div>
+      <div class="nav-tab m-tab" id="mbt-notices" onclick="memberBottomNav('notices',this)"><span class="tab-icon">📢</span>Notices</div>
+      <div class="nav-tab m-tab" id="mbt-more" onclick="openDrawer('member')"><span class="tab-icon">☰</span>More</div>
+    </div>
+
+  </div>
+</div><!-- /screen-member -->
+
+
+<!-- ══ MODALS ══ -->
+<div class="modal-overlay" id="modal-payment">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><div class="modal-title">💳 Record Payment</div><button class="modal-close" onclick="closeModal('modal-payment')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row-2"><div class="form-row"><label>Flat No.</label><input type="text" placeholder="A-101"></div><div class="form-row"><label>Month</label><input type="month" value="2026-03"></div></div>
+      <div class="form-row-2"><div class="form-row"><label>Amount (₹)</label><input type="number" placeholder="3000"></div><div class="form-row"><label>Mode</label><select><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select></div></div>
+      <div class="form-row"><label>Transaction No.</label><input type="text" placeholder="Optional"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-payment')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-payment')">Save Payment</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-complaint">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><div class="modal-title">🔧 Raise Complaint</div><button class="modal-close" onclick="closeModal('modal-complaint')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row-2"><div class="form-row"><label>Category</label><select><option>Plumbing</option><option>Electrical</option><option>Lift</option><option>Security</option><option>Housekeeping</option><option>Other</option></select></div><div class="form-row"><label>Priority</label><select><option>High</option><option>Medium</option><option>Low</option></select></div></div>
+      <div class="form-row"><label>Description</label><textarea placeholder="Describe the issue…"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-complaint')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-complaint')">Submit</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-notice">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><div class="modal-title">📢 Post Notice</div><button class="modal-close" onclick="closeModal('modal-notice')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Title</label><input type="text" placeholder="Notice title…"></div>
+      <div class="form-row-2"><div class="form-row"><label>Category</label><select><option>Maintenance</option><option>Event</option><option>Water</option><option>Electricity</option><option>Security</option></select></div><div class="form-row"><label>Audience</label><select><option>All Residents</option><option>Wing A</option><option>Wing B</option><option>Wing C</option></select></div></div>
+      <div class="form-row"><label>Message</label><textarea placeholder="Write notice content…"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-notice')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-notice')">Post Notice</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-visitor">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><div class="modal-title">🪪 Visitor Entry</div><button class="modal-close" onclick="closeModal('modal-visitor')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row-2"><div class="form-row"><label>Visitor Name</label><input type="text" placeholder="Full name"></div><div class="form-row"><label>Phone</label><input type="tel" placeholder="Mobile"></div></div>
+      <div class="form-row-2"><div class="form-row"><label>Purpose</label><select><option>Guest</option><option>Delivery</option><option>Repair</option><option>Other</option></select></div><div class="form-row"><label>Vehicle No.</label><input type="text" placeholder="Optional"></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-visitor')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-visitor')">Allow Entry</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-resident">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><div class="modal-title">👤 Add Resident</div><button class="modal-close" onclick="closeModal('modal-resident')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row-2"><div class="form-row"><label>Full Name</label><input type="text" placeholder="Resident name"></div><div class="form-row"><label>Flat No.</label><input type="text" placeholder="A-101"></div></div>
+      <div class="form-row-2"><div class="form-row"><label>Phone</label><input type="tel" placeholder="Mobile"></div><div class="form-row"><label>Type</label><select><option>Owner</option><option>Tenant</option></select></div></div>
+      <div class="form-row"><label>Email</label><input type="email" placeholder="Optional"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-resident')">Cancel</button><button class="btn btn-primary" onclick="closeModal('modal-resident')">Add Resident</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-pay-request">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><div class="modal-title">💳 Pay Maintenance</div><button class="modal-close" onclick="closeModal('modal-pay-request')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Month</label><input type="month" value="2026-03"></div>
+      <div class="form-row-2"><div class="form-row"><label>Amount (₹)</label><input type="number" placeholder="3000"></div><div class="form-row"><label>Mode</label><select><option>UPI</option><option>Bank Transfer</option><option>Cash</option></select></div></div>
+      <div class="form-row"><label>Transaction / UTR No.</label><input type="text" placeholder="Required for UPI/Bank"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-pay-request')">Cancel</button><button class="btn btn-primary" style="background:#2ecb8f" onclick="closeModal('modal-pay-request')">Submit Payment</button></div>
+  </div>
+</div>
+
+
+<script>
+const members = {
+  'A-101': {
+    name:'Ramesh Shah',flat:'A-101',type:'2 BHK · Wing A',pass:'ram123',
+    initial:'R',balance:'₹0',balanceNum:0,status:'✅ All Clear',statusOk:true,
+    lastPay:'₹3,000',lastPayDate:'01 Mar',complaints:2,parking:'P-01',
+    payments:[
+      {month:'March 2026',amt:'₹3,000',due:'01 Mar',paid:'01 Mar',mode:'UPI',status:'paid'},
+      {month:'February 2026',amt:'₹3,000',due:'01 Feb',paid:'28 Jan',mode:'UPI',status:'paid'},
+      {month:'January 2026',amt:'₹3,000',due:'01 Jan',paid:'31 Dec',mode:'Cash',status:'paid'},
+    ],
+    complaints_data:[
+      {id:'#C041',cat:'Plumbing',desc:'Kitchen tap leaking',date:'15 Mar',status:'resolved'},
+      {id:'#C039',cat:'Electrical',desc:'Socket not working',date:'10 Mar',status:'open'},
+    ],
+    parkingData:[{slot:'P-01',vehicle:'GJ05 AR 1234',type:'Car',fee:'₹500',status:'paid'}],
+  },
+  'B-204': {
+    name:'Priya Mehta',flat:'B-204',type:'2 BHK · Wing B',pass:'pri456',
+    initial:'P',balance:'₹3,000',balanceNum:3000,status:'⚠️ Payment Due',statusOk:false,
+    lastPay:'₹3,000',lastPayDate:'01 Feb',complaints:1,parking:'P-15',
+    payments:[
+      {month:'March 2026',amt:'₹3,000',due:'01 Mar',paid:'—',mode:'—',status:'due'},
+      {month:'February 2026',amt:'₹3,000',due:'01 Feb',paid:'01 Feb',mode:'Bank Transfer',status:'paid'},
+      {month:'January 2026',amt:'₹3,000',due:'01 Jan',paid:'03 Jan',mode:'UPI',status:'paid'},
+    ],
+    complaints_data:[
+      {id:'#C044',cat:'Housekeeping',desc:'Garbage not collected',date:'24 Mar',status:'open'},
+    ],
+    parkingData:[{slot:'P-15',vehicle:'GJ05 BX 5678',type:'Car',fee:'₹500',status:'due'}],
+  },
+  'C-302': {
+    name:'Suresh Patel',flat:'C-302',type:'4 BHK · Wing C',pass:'sur789',
+    initial:'S',balance:'₹0',balanceNum:0,status:'✅ All Clear',statusOk:true,
+    lastPay:'₹3,500',lastPayDate:'03 Mar',complaints:0,parking:'P-22, P-23',
+    payments:[
+      {month:'March 2026',amt:'₹3,500',due:'01 Mar',paid:'03 Mar',mode:'Bank Transfer',status:'paid'},
+      {month:'February 2026',amt:'₹3,500',due:'01 Feb',paid:'02 Feb',mode:'UPI',status:'paid'},
+      {month:'January 2026',amt:'₹3,500',due:'01 Jan',paid:'01 Jan',mode:'Cheque',status:'paid'},
+    ],
+    complaints_data:[],
+    parkingData:[
+      {slot:'P-22',vehicle:'GJ05 CZ 9012',type:'Car',fee:'₹500',status:'paid'},
+      {slot:'P-23',vehicle:'GJ05 CZ 0034',type:'Car',fee:'₹500',status:'paid'},
+    ],
+  },
+};
+
+let currentRole = 'admin';
+
+function switchRole(role) {
+  currentRole = role;
+  document.getElementById('roleBtn-admin').className = 'role-btn' + (role==='admin' ? ' active-admin' : '');
+  document.getElementById('roleBtn-member').className = 'role-btn' + (role==='member' ? ' active-member' : '');
+  document.getElementById('login-form-title').textContent = role==='admin' ? 'Admin Login' : 'Member Login';
+  document.getElementById('admin-fields').style.display = role==='admin' ? 'block' : 'none';
+  document.getElementById('member-fields').style.display = role==='member' ? 'block' : 'none';
+  document.getElementById('login-btn').className = 'btn-login ' + role;
+  document.getElementById('login-btn').textContent = role==='admin' ? 'Login as Admin' : 'Member Login';
+  document.getElementById('login-error').textContent = '';
+}
+
+function doLogin() {
+  const err = document.getElementById('login-error');
+  if (currentRole === 'admin') {
+    const u = document.getElementById('admin-user').value.trim();
+    const p = document.getElementById('admin-pass').value.trim();
+    if (u==='admin' && p==='admin123') { showScreen('screen-admin'); }
+    else { err.textContent = '❌ Incorrect username or password'; }
+  } else {
+    const flat = document.getElementById('member-flat').value.trim().toUpperCase();
+    const pass = document.getElementById('member-pass').value.trim();
+    const m = members[flat];
+    if (m && m.pass === pass) { loadMemberDashboard(m); showScreen('screen-member'); }
+    else { err.textContent = '❌ Incorrect flat number or password'; }
+  }
+}
+
+function loadMemberDashboard(m) {
+  document.getElementById('mh-name').textContent = m.name;
+  document.getElementById('mh-flat').textContent = 'Flat ' + m.flat + ' · ' + m.type;
+  document.getElementById('mh-balance').textContent = m.balance;
+  document.getElementById('mh-status').textContent = m.status;
+  document.getElementById('mh-status').style.background = m.statusOk ? 'rgba(46,203,143,0.2)' : 'rgba(255,92,92,0.2)';
+  document.getElementById('mh-status').style.color = m.statusOk ? '#2ecb8f' : '#ff5c5c';
+  document.getElementById('ms-last-pay').textContent = m.lastPay;
+  document.getElementById('ms-complaints').textContent = m.complaints;
+  document.getElementById('member-sidebar-name2').textContent = m.name;
+  document.getElementById('member-sidebar-flat2').textContent = 'Flat ' + m.flat;
+  document.getElementById('member-avatar-text2').textContent = m.initial;
+  document.getElementById('member-topbar-avatar').textContent = m.initial;
+
+  const pt = document.getElementById('member-payment-table').querySelector('tbody');
+  pt.innerHTML = m.payments.map(p => `<tr><td>${p.month}</td><td><b>${p.amt}</b></td><td>${p.mode}</td><td><span class="chip ${p.status}">${p.status==='paid'?'Paid':p.status==='due'?'Due':'Pending'}</span></td></tr>`).join('');
+
+  const fp = document.getElementById('member-full-payment-table').querySelector('tbody');
+  fp.innerHTML = m.payments.map(p => `<tr><td>${p.month}</td><td><b>${p.amt}</b></td><td>${p.due}</td><td>${p.paid}</td><td>${p.mode}</td><td><span class="chip ${p.status}">${p.status==='paid'?'Paid':p.status==='due'?'Due':'Pending'}</span></td></tr>`).join('');
+
+  const ct = document.getElementById('member-complaint-table').querySelector('tbody');
+  ct.innerHTML = m.complaints_data.length
+    ? m.complaints_data.map(c => `<tr><td><b>${c.id}</b></td><td>${c.cat}</td><td>${c.desc}</td><td>${c.date}</td><td><span class="chip ${c.status}">${c.status==='open'?'Open':'Resolved'}</span></td></tr>`).join('')
+    : `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:20px">No complaints raised</td></tr>`;
+
+  const park = document.getElementById('member-parking-table').querySelector('tbody');
+  park.innerHTML = m.parkingData.map(p => `<tr><td><b>${p.slot}</b></td><td>${p.vehicle}</td><td>${p.fee}/mo</td><td><span class="chip ${p.status}">${p.status==='paid'?'Paid':'Due'}</span></td></tr>`).join('');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function logout() {
+  document.getElementById('admin-user').value = '';
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('member-flat').value = '';
+  document.getElementById('member-pass').value = '';
+  document.getElementById('login-error').textContent = '';
+  closeDrawer('admin'); closeDrawer('member');
+  switchRole('admin');
+  showScreen('screen-login');
+}
+
+const adminPageTitles = {dashboard:'Dashboard',residents:'Residents',flats:'Flats / Units',maintenance:'Maintenance',expenses:'Expenses',parking:'Parking',complaints:'Complaints',visitors:'Visitor Log',staff:'Staff / Guards',notices:'Notices',amenities:'Amenities',reports:'Reports'};
+
+function adminPage(id, el) {
+  document.querySelectorAll('#screen-admin .page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.drawer-item').forEach(n => n.classList.remove('active','a-active'));
+  const pg = document.getElementById('ap-'+id);
+  if (pg) pg.classList.add('active');
+  if (el) { el.classList.add('active','a-active'); }
+  document.getElementById('admin-page-title').textContent = adminPageTitles[id]||id;
+  closeDrawer('admin');
+}
+
+function adminBottomNav(id, el) {
+  document.querySelectorAll('#screen-admin .page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#admin-bottom-nav .nav-tab').forEach(t => t.classList.remove('active'));
+  const pg = document.getElementById('ap-'+id);
+  if (pg) pg.classList.add('active');
+  el.classList.add('active');
+  document.getElementById('admin-page-title').textContent = adminPageTitles[id]||id;
+}
+
+const memberPageTitles = {home:'My Dashboard',maintenance:'My Payments',complaints:'My Complaints',notices:'Notice Board',amenities:'Amenities',visitors:'My Visitors',parking:'My Parking'};
+
+function memberPage(id, el) {
+  document.querySelectorAll('#screen-member .page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#member-drawer .drawer-item').forEach(n => n.classList.remove('active','m-active'));
+  const pg = document.getElementById('mp-'+id);
+  if (pg) pg.classList.add('active');
+  if (el) { el.classList.add('active','m-active'); }
+  document.getElementById('member-page-title').textContent = memberPageTitles[id]||id;
+  closeDrawer('member');
+}
+
+function memberBottomNav(id, el) {
+  document.querySelectorAll('#screen-member .page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#screen-member .bottom-nav .nav-tab').forEach(t => t.classList.remove('active'));
+  const pg = document.getElementById('mp-'+id);
+  if (pg) pg.classList.add('active');
+  el.classList.add('active');
+  document.getElementById('member-page-title').textContent = memberPageTitles[id]||id;
+}
+
+function openDrawer(role) {
+  document.getElementById(role+'-drawer').classList.add('open');
+  document.getElementById(role+'-drawer-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDrawer(role) {
+  const d = document.getElementById(role+'-drawer');
+  const o = document.getElementById(role+'-drawer-overlay');
+  if (d) d.classList.remove('open');
+  if (o) o.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', function(e){ if(e.target===this) this.classList.remove('show'); }));
+document.addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+// Swipe to close modals on mobile
+let startY = 0;
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, {passive:true});
+  modal.addEventListener('touchend', e => {
+    const dy = e.changedTouches[0].clientY - startY;
+    if (dy > 80) closeModal(modal.closest('.modal-overlay').id);
+  }, {passive:true});
+});
+</script>
+</body>
+</html>
